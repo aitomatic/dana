@@ -736,10 +736,22 @@ class LegacyLLMResource(BaseSysResource):
                 else:
                     resolved_config[key] = value
 
+            if self._has_unresolved_api_key(config, resolved_config):
+                # Never keep a base_url without its own key: the provider SDK would
+                # pick up another key from the environment and send it to that host.
+                self.debug(f"Skipping provider {provider}: its api_key environment variable is not set")
+                continue
+
             if resolved_config:  # Only include provider if it has valid config
                 resolved_configs[provider] = resolved_config
 
         return resolved_configs
+
+    @staticmethod
+    def _has_unresolved_api_key(raw_config: dict[str, Any], resolved_config: dict[str, Any]) -> bool:
+        """Return True when the config names an api_key env var that is not set."""
+        raw_api_key = raw_config.get("api_key")
+        return isinstance(raw_api_key, str) and raw_api_key.startswith("env:") and "api_key" not in resolved_config
 
     def _get_provider_config_for_current_model(self) -> dict[str, Any]:
         """Get the provider configuration for the current model."""
@@ -801,6 +813,10 @@ class LegacyLLMResource(BaseSysResource):
             else:
                 # Use value as-is
                 resolved_config[key] = value
+
+        if self._has_unresolved_api_key(provider_config, resolved_config):
+            self.debug("api_key environment variable is not set, provider config is not usable")
+            return {}
 
         return resolved_config
 
