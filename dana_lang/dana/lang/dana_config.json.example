@@ -2,7 +2,7 @@
     "llm": {
         "preferred_models": [
 	    "huggingface:openai/gpt-oss-120b",
-	    "anthropic:kimi-k2-0711-preview",
+	    "moonshot:kimi-k2-0711-preview",
 	    "huggingface:mistralai/Mistral-7B-Instruct-v0.3",
 	    "moonshot:kimi",
 	    "openrouter:gpt-4o-mini",
@@ -55,12 +55,8 @@
             "cohere": {
                 "api_key": "env:COHERE_API_KEY"
             },
-            "old-anthropic": {
-                "api_key": "env:ANTHROPIC_API_KEY"
-            },
             "anthropic": {
-                "api_key": "env:MOONSHOT_API_KEY",
-		"base_url": "https://api.moonshot.ai/anthropic"
+                "api_key": "env:ANTHROPIC_API_KEY"
             },
             "groq": {
                 "api_key": "env:GROQ_API_KEY"

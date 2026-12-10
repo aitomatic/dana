@@ -212,8 +212,13 @@ class LLMConfigurationManager:
                     return False
 
             # Provider is in config - validate according to config requirements
-            # Check if required API key is set for known providers
-            api_key_var = self._get_api_key_var_for_provider(provider)
+            # The key the provider will actually use is the one its config names;
+            # only fall back to the well-known variable when the config names none.
+            configured_api_key = provider_configs[provider].get("api_key")
+            if isinstance(configured_api_key, str) and configured_api_key.startswith("env:"):
+                api_key_var = configured_api_key[4:]
+            else:
+                api_key_var = self._get_api_key_var_for_provider(provider)
             if api_key_var:
                 api_key_value = os.getenv(api_key_var)
                 return bool(api_key_value and api_key_value.strip())
